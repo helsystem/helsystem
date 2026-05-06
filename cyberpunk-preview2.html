@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ticketsystem Cyberpunk Vorschau 2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Ubuntu:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #07090f;
+      --panel: rgba(14, 16, 24, 0.88);
+      --panel-2: rgba(20, 23, 34, 0.92);
+      --line: rgba(255, 196, 0, 0.18);
+      --yellow: #ffd43b;
+      --amber: #ffb703;
+      --orange: #ff7b00;
+      --red: #ff4d6d;
+      --cyan: #00e5ff;
+      --text: #f8fafc;
+      --muted: #b7c2d0;
+      --steel: #94a3b8;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Ubuntu", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 18% 18%, rgba(255, 179, 0, 0.16), transparent 22%),
+        radial-gradient(circle at 82% 12%, rgba(255, 77, 109, 0.14), transparent 26%),
+        radial-gradient(circle at 50% 80%, rgba(0, 229, 255, 0.08), transparent 24%),
+        linear-gradient(160deg, #05070d 0%, #090c14 42%, #0d1119 100%);
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        repeating-linear-gradient(to bottom, rgba(255,255,255,.022) 0 1px, transparent 1px 4px),
+        linear-gradient(90deg, rgba(255,200,0,.02), transparent 18%, transparent 82%, rgba(0,229,255,.025));
+      opacity: .22;
+      mix-blend-mode: screen;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at center, transparent 55%, rgba(0,0,0,.25) 100%);
+    }
+
+    .wrap {
+      width: min(1440px, calc(100% - 42px));
+      margin: 0 auto;
+      padding: 28px 0 44px;
+    }
+
+    .topbar, .subnav, .panel, .metric, .ticket {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .topbar, .subnav, .panel {
+      background: linear-gradient(180deg, rgba(17, 20, 30, 0.94), rgba(10, 12, 20, 0.9));
+      border: 1px solid rgba(255, 183, 3, 0.16);
+      box-shadow: 0 0 0 1px rgba(255,255,255,.02) inset, 0 0 28px rgba(255, 123, 0, .07);
+      backdrop-filter: blur(14px);
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 22px;
+      margin-bottom: 16px;
+      clip-path: polygon(0 0, 98% 0, 100% 22%, 100% 100%, 2% 100%, 0 78%);
+    }
+
+    .brand {
+      font-family: "Orbitron", sans-serif;
+      letter-spacing: .11em;
+      text-transform: uppercase;
+      color: var(--yellow);
+      text-shadow: 0 0 7px rgba(255, 212, 59, .92), 0 0 20px rgba(255, 123, 0, .35);
+    }
+
+    .statusline {
+      color: var(--muted);
+      font-size: .92rem;
+    }
+
+    .subnav {
+      display: flex;
+      gap: 10px;
+      padding: 10px;
+      margin-bottom: 20px;
+      clip-path: polygon(0 0, 99% 0, 100% 35%, 100% 100%, 1% 100%, 0 65%);
+    }
+
+    .nav-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 16px;
+      text-decoration: none;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      font-size: .85rem;
+      border: 1px solid rgba(255,255,255,.04);
+      background: rgba(255,255,255,.015);
+      clip-path: polygon(0 0, 92% 0, 100% 35%, 100% 100%, 8% 100%, 0 65%);
+    }
+
+    .nav-dashboard { color: var(--cyan); text-shadow: 0 0 10px rgba(0,229,255,.78); }
+    .nav-ticket { color: var(--yellow); text-shadow: 0 0 10px rgba(255,212,59,.78); }
+    .nav-profile { color: var(--orange); text-shadow: 0 0 10px rgba(255,123,0,.75); }
+    .nav-logout { color: var(--red); text-shadow: 0 0 10px rgba(255,77,109,.75); }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap: 20px;
+    }
+
+    .panel {
+      padding: 24px;
+      clip-path: polygon(0 0, 97% 0, 100% 10%, 100% 100%, 3% 100%, 0 90%);
+    }
+
+    h1, h2 {
+      margin: 0 0 14px;
+      font-family: "Orbitron", sans-serif;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+
+    h1 {
+      color: var(--yellow);
+      font-size: clamp(1.45rem, 2vw, 1.95rem);
+      text-shadow: 0 0 8px rgba(255, 212, 59, .85), 0 0 22px rgba(255, 123, 0, .35);
+    }
+
+    h2 {
+      color: var(--orange);
+      font-size: 1rem;
+      text-shadow: 0 0 8px rgba(255, 123, 0, .45);
+    }
+
+    .muted { color: var(--muted); }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .metric {
+      padding: 16px;
+      background: linear-gradient(180deg, rgba(21, 25, 37, .95), rgba(11, 14, 22, .88));
+      border: 1px solid rgba(255,255,255,.05);
+      clip-path: polygon(0 0, 90% 0, 100% 20%, 100% 100%, 10% 100%, 0 80%);
+    }
+
+    .metric .kicker {
+      font-size: .76rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--steel);
+    }
+
+    .metric .value {
+      margin-top: 10px;
+      font-size: 1.55rem;
+      font-family: "Orbitron", sans-serif;
+    }
+
+    .cyan { color: var(--cyan); text-shadow: 0 0 8px rgba(0,229,255,.7); }
+    .yellow { color: var(--yellow); text-shadow: 0 0 8px rgba(255,212,59,.7); }
+    .orange { color: var(--orange); text-shadow: 0 0 8px rgba(255,123,0,.7); }
+
+    .ticket-list {
+      display: grid;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .ticket {
+      padding: 16px;
+      border: 1px solid rgba(255,255,255,.06);
+      background: linear-gradient(180deg, rgba(18, 21, 31, .9), rgba(11, 14, 22, .84));
+      clip-path: polygon(0 0, 96% 0, 100% 18%, 100% 100%, 4% 100%, 0 82%);
+    }
+
+    .ticket-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .badge {
+      font-size: .72rem;
+      text-transform: uppercase;
+      letter-spacing: .09em;
+      padding: 6px 10px;
+      border: 1px solid currentColor;
+      background: rgba(255,255,255,.02);
+      clip-path: polygon(0 0, 88% 0, 100% 50%, 88% 100%, 0 100%, 8% 50%);
+    }
+
+    .form {
+      display: grid;
+      gap: 14px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 7px;
+      color: var(--yellow);
+      font-size: .92rem;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      text-shadow: 0 0 4px rgba(255,244,140,.9), 0 0 10px rgba(255,183,3,.78), 0 0 18px rgba(255,123,0,.4);
+    }
+
+    input, textarea, select {
+      width: 100%;
+      border: 1px solid rgba(255, 183, 3, 0.14);
+      background: linear-gradient(180deg, rgba(20, 23, 34, .95), rgba(12, 15, 24, .9));
+      color: var(--text);
+      padding: 12px 14px;
+      font: inherit;
+      clip-path: polygon(0 0, 98% 0, 100% 18%, 100% 100%, 2% 100%, 0 82%);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.02);
+    }
+
+    textarea { min-height: 150px; resize: vertical; }
+
+    .help {
+      margin-top: 6px;
+      color: #fff;
+      font-size: .9rem;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .btn {
+      min-width: 190px;
+      padding: 12px 18px;
+      font: inherit;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      clip-path: polygon(0 0, 94% 0, 100% 30%, 100% 100%, 6% 100%, 0 70%);
+    }
+
+    .btn-primary {
+      border: 1px solid rgba(255, 212, 59, .28);
+      background: linear-gradient(135deg, #2b1d00, #7c4f00);
+      color: #fff6bf;
+      box-shadow: 0 0 16px rgba(255, 183, 3, .16), inset 0 0 10px rgba(255, 212, 59, .08);
+    }
+
+    .btn-secondary {
+      border: 1px solid rgba(0,229,255,.2);
+      background: rgba(16, 22, 32, .88);
+      color: var(--text);
+    }
+
+    .chipline {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .chip {
+      font-size: .72rem;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      padding: 6px 10px;
+      border: 1px solid rgba(255,255,255,.08);
+      color: var(--muted);
+      background: rgba(255,255,255,.03);
+    }
+
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; }
+      .metrics { grid-template-columns: 1fr; }
+      .actions { flex-direction: column; }
+      .btn { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">helsystem // ticketsystem // preview_02</div>
+      <div class="statusline">dirty chrome, warning amber, street-level ui</div>
+    </div>
+
+    <div class="subnav">
+      <a class="nav-item nav-dashboard" href="#">Dashboard</a>
+      <a class="nav-item nav-ticket" href="#">Neues Ticket</a>
+      <a class="nav-item nav-profile" href="#">Profil</a>
+      <a class="nav-item nav-logout" href="#">Abmelden</a>
+    </div>
+
+    <div class="layout">
+      <section class="panel">
+        <h1>Ops Overview</h1>
+        <p class="muted">Weniger sauberer Neon-Showroom, mehr 2077-artiges Arbeitsinterface mit Warnfarben, scharfen Kanten und industrieller Stimmung.</p>
+
+        <div class="chipline">
+          <span class="chip">network unstable</span>
+          <span class="chip">mail relay online</span>
+          <span class="chip">queue nominal</span>
+        </div>
+
+        <div class="metrics">
+          <div class="metric">
+            <div class="kicker">offen</div>
+            <div class="value yellow">12</div>
+          </div>
+          <div class="metric">
+            <div class="kicker">kritisch</div>
+            <div class="value orange">3</div>
+          </div>
+          <div class="metric">
+            <div class="kicker">heute gelöst</div>
+            <div class="value cyan">8</div>
+          </div>
+        </div>
+
+        <div class="ticket-list">
+          <div class="ticket">
+            <div class="ticket-top">
+              <strong>#481 SMTP Relay unter Last</strong>
+              <span class="badge yellow">offen</span>
+            </div>
+            <div class="muted">Priorität hoch, Kunde Demo, Eskalation 2</div>
+          </div>
+          <div class="ticket">
+            <div class="ticket-top">
+              <strong>#480 Outlook Sync Dropout</strong>
+              <span class="badge orange">in Arbeit</span>
+            </div>
+            <div class="muted">Priorität mittel, Mailpfad prüfen, Queue stabil</div>
+          </div>
+          <div class="ticket">
+            <div class="ticket-top">
+              <strong>#479 VPN Tunnel wieder online</strong>
+              <span class="badge cyan">gelöst</span>
+            </div>
+            <div class="muted">Rollback erfolgreich, Abschlussbericht ausstehend</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Form Node</h2>
+        <div class="form">
+          <div>
+            <label>Kontakt-E-Mail</label>
+            <input value="jarvis@helbig.me">
+          </div>
+          <div>
+            <label>Ihr Name</label>
+            <input value="Jarvis">
+          </div>
+          <div>
+            <label>Betreff</label>
+            <input value="Mailversand bricht sporadisch ab">
+          </div>
+          <div>
+            <label>Problembeschreibung</label>
+            <textarea>Ausgehende Nachrichten bleiben teilweise hängen. Fehlerbild tritt lastabhängig auf und betrifft vor allem Vormittagsverkehr.</textarea>
+            <div class="help">Bitte nennen Sie betroffene Systeme, sichtbare Fehler und ob der Effekt reproduzierbar ist.</div>
+          </div>
+          <div class="actions">
+            <button class="btn btn-primary">Ticket einreichen</button>
+            <a class="btn btn-secondary" href="#">Zurück zum Dashboard</a>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,94 @@
+.cloud-dashboard .wrapper {
+    width: min(1200px, calc(100% - 48px));
+}
+
+.status-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.82rem;
+    padding: 4px 12px;
+    border-radius: 999px;
+    text-transform: capitalize;
+    letter-spacing: 0.02em;
+    background: rgba(148, 163, 184, 0.16);
+    color: rgba(226, 232, 240, 0.92);
+}
+
+.status-chip.success {
+    background: rgba(52, 211, 153, 0.18);
+    color: #4ade80;
+}
+
+.status-chip.warning {
+    background: rgba(250, 204, 21, 0.18);
+    color: #facc15;
+}
+
+.status-chip.error {
+    background: rgba(248, 113, 113, 0.18);
+    color: #fca5a5;
+}
+
+.table-meta {
+    display: block;
+    margin-top: 6px;
+    font-size: 0.78rem;
+    color: rgba(148, 163, 184, 0.88);
+    letter-spacing: 0.01em;
+}
+
+.btn-link.logout {
+    background: rgba(248, 113, 113, 0.18);
+    color: #fca5a5;
+}
+
+.btn-link.logout:hover {
+    background: rgba(248, 113, 113, 0.3);
+    color: #f87171;
+}
+
+.empty-state {
+    margin: 0;
+    padding: 20px;
+    border-radius: 14px;
+    background: rgba(15, 23, 42, 0.6);
+    border: 1px dashed rgba(148, 163, 184, 0.22);
+    color: rgba(148, 163, 184, 0.88);
+    text-align: center;
+}
+
+.network-block {
+    display: grid;
+    gap: 18px;
+    margin-top: 18px;
+}
+
+.network-block + .network-block {
+    border-top: 1px solid rgba(148, 163, 184, 0.12);
+    padding-top: 18px;
+}
+
+.network-subtitle {
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: rgba(148, 163, 184, 0.88);
+    margin: 0;
+}
+
+.summary-card .label {
+    display: block;
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: rgba(148, 163, 184, 0.88);
+    margin: 0;
+}
+
+.summary-card .value {
+    font-size: clamp(1.6rem, 3vw, 2.1rem);
+}
+
+.summary-card .trend {
+    font-size: 0.9rem;
+    color: rgba(148, 163, 184, 0.88);
+}

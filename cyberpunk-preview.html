@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ticketsystem Cyberpunk Vorschau</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Ubuntu:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-1: #060816;
+      --bg-2: #0f172a;
+      --panel: rgba(10, 14, 32, 0.82);
+      --line: rgba(94, 234, 212, 0.18);
+      --cyan: #67e8f9;
+      --cyan-strong: #22d3ee;
+      --pink: #f472b6;
+      --yellow: #fde047;
+      --lime: #bef264;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Ubuntu", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 20%, rgba(34, 211, 238, 0.14), transparent 26%),
+        radial-gradient(circle at 85% 15%, rgba(244, 114, 182, 0.14), transparent 28%),
+        radial-gradient(circle at 50% 100%, rgba(253, 224, 71, 0.08), transparent 32%),
+        linear-gradient(160deg, var(--bg-1), #0b1023 45%, #111827 100%);
+    }
+
+    .scanlines::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(to bottom, rgba(255,255,255,0.025) 0, rgba(255,255,255,0.01) 1px, transparent 2px, transparent 4px);
+      background-size: 100% 4px;
+      opacity: 0.18;
+      mix-blend-mode: screen;
+    }
+
+    .wrap {
+      width: min(1400px, calc(100% - 48px));
+      margin: 0 auto;
+      padding: 32px 0 48px;
+    }
+
+    .topbar, .subnav, .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.02) inset, 0 0 24px rgba(34, 211, 238, 0.08);
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 22px;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      font-family: "Orbitron", sans-serif;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      text-shadow: 0 0 6px rgba(103,232,249,.9), 0 0 18px rgba(34,211,238,.45);
+    }
+
+    .subnav {
+      display: flex;
+      gap: 10px;
+      padding: 10px;
+      margin-bottom: 22px;
+      overflow: auto;
+    }
+
+    .nav-item {
+      padding: 10px 16px;
+      border-radius: 14px;
+      text-decoration: none;
+      font-weight: 500;
+      white-space: nowrap;
+      background: rgba(255,255,255,0.02);
+    }
+
+    .nav-dashboard { color: var(--cyan); text-shadow: 0 0 8px rgba(34,211,238,.7); }
+    .nav-ticket { color: var(--yellow); text-shadow: 0 0 8px rgba(253,224,71,.72); }
+    .nav-profile { color: #c084fc; text-shadow: 0 0 8px rgba(192,132,252,.72); }
+    .nav-logout { color: var(--pink); text-shadow: 0 0 8px rgba(244,114,182,.72); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap: 22px;
+    }
+
+    .panel {
+      padding: 24px;
+    }
+
+    h1, h2 {
+      margin: 0 0 14px;
+      font-family: "Orbitron", sans-serif;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    h1 {
+      font-size: clamp(1.5rem, 2vw, 2rem);
+      color: var(--cyan);
+      text-shadow: 0 0 8px rgba(34,211,238,.75);
+    }
+
+    h2 {
+      font-size: 1rem;
+      color: var(--yellow);
+      text-shadow: 0 0 6px rgba(253,224,71,.65);
+    }
+
+    .muted { color: var(--muted); }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .card {
+      padding: 16px;
+      border-radius: 16px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148,163,184,.16);
+    }
+
+    .card .label {
+      font-size: .8rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
+    .card .value {
+      margin-top: 10px;
+      font-size: 1.5rem;
+      font-family: "Orbitron", sans-serif;
+    }
+
+    .cyan { color: var(--cyan); text-shadow: 0 0 8px rgba(34,211,238,.6); }
+    .pink { color: var(--pink); text-shadow: 0 0 8px rgba(244,114,182,.6); }
+    .yellow { color: var(--yellow); text-shadow: 0 0 8px rgba(253,224,71,.6); }
+
+    .ticket-list {
+      display: grid;
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .ticket {
+      border: 1px solid rgba(148,163,184,.18);
+      background: rgba(2, 6, 23, .45);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .ticket-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .badge {
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: .75rem;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      border: 1px solid currentColor;
+      background: rgba(255,255,255,.03);
+    }
+
+    .form {
+      display: grid;
+      gap: 14px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--yellow);
+      text-shadow: 0 0 4px rgba(255,244,140,.9), 0 0 10px rgba(250,204,21,.8), 0 0 18px rgba(250,204,21,.55);
+      font-weight: 400;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      border-radius: 14px;
+      border: 1px solid rgba(103,232,249,.2);
+      background: rgba(15,23,42,.82);
+      color: var(--text);
+      padding: 12px 14px;
+      font: inherit;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.02);
+    }
+
+    textarea { min-height: 140px; resize: vertical; }
+
+    .help {
+      color: #fff;
+      font-size: .9rem;
+      margin-top: 6px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 14px;
+      padding: 12px 18px;
+      font: inherit;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 180px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #082f49, #0f4c81);
+      color: #ecfeff;
+      border: 1px solid rgba(103,232,249,.34);
+      box-shadow: 0 0 14px rgba(34,211,238,.16), inset 0 0 10px rgba(125,211,252,.08);
+    }
+
+    .btn-secondary {
+      background: rgba(15,23,42,.82);
+      color: #e2e8f0;
+      border: 1px solid rgba(103,232,249,.22);
+      box-shadow: inset 0 0 0 1px rgba(15,23,42,.35);
+    }
+
+    @media (max-width: 980px) {
+      .grid { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: 1fr; }
+      .actions { flex-direction: column; }
+      .btn { width: 100%; }
+    }
+  </style>
+</head>
+<body class="scanlines">
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">helsystem // ticketsystem // neon preview</div>
+      <div class="muted">Cyberpunk-inspirierte Konzeptvorschau</div>
+    </div>
+
+    <div class="subnav">
+      <a class="nav-item nav-dashboard" href="#">Dashboard</a>
+      <a class="nav-item nav-ticket" href="#">Neues Ticket</a>
+      <a class="nav-item nav-profile" href="#">Profil</a>
+      <a class="nav-item nav-logout" href="#">Abmelden</a>
+    </div>
+
+    <div class="grid">
+      <section class="panel">
+        <h1>Dashboard Übersicht</h1>
+        <p class="muted">Klares, dunkles HUD mit Neon-Akzenten statt kompletter Farbübersättigung.</p>
+
+        <div class="stats">
+          <div class="card">
+            <div class="label">Offene Tickets</div>
+            <div class="value cyan">12</div>
+          </div>
+          <div class="card">
+            <div class="label">In Bearbeitung</div>
+            <div class="value pink">5</div>
+          </div>
+          <div class="card">
+            <div class="label">Heute gelöst</div>
+            <div class="value yellow">8</div>
+          </div>
+        </div>
+
+        <div class="ticket-list">
+          <div class="ticket">
+            <div class="ticket-top">
+              <strong>#481 Drucker im Labor offline</strong>
+              <span class="badge cyan">offen</span>
+            </div>
+            <div class="muted">Kategorie: Hardware, Priorität: Mittel, Kunde: Demo</div>
+          </div>
+          <div class="ticket">
+            <div class="ticket-top">
+              <strong>#480 Outlook sendet nicht</strong>
+              <span class="badge pink">in Bearbeitung</span>
+            </div>
+            <div class="muted">Kategorie: Software, Priorität: Hoch, Kunde: Praxis</div>
+          </div>
+          <div class="ticket">
+            <div class="ticket-top">
+              <strong>#479 VPN wieder stabil</strong>
+              <span class="badge yellow">gelöst</span>
+            </div>
+            <div class="muted">Kategorie: Netzwerk, Priorität: Mittel, Kunde: Kanzlei</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Ticketformular Vorschau</h2>
+        <div class="form">
+          <div>
+            <label>Kontakt-E-Mail</label>
+            <input value="jarvis@helbig.me" />
+          </div>
+          <div>
+            <label>Ihr Name</label>
+            <input value="Jarvis" />
+          </div>
+          <div>
+            <label>Betreff</label>
+            <input value="Outlook sendet keine E-Mails" />
+          </div>
+          <div>
+            <label>Problembeschreibung</label>
+            <textarea>Seit heute Morgen bleiben E-Mails im Postausgang hängen. Fehler erscheint nur gelegentlich.</textarea>
+            <div class="help">Bitte nennen Sie betroffene Personen, Systeme und sichtbare Fehlermeldungen.</div>
+          </div>
+          <div class="actions">
+            <button class="btn btn-primary">Ticket einreichen</button>
+            <a class="btn btn-secondary" href="#">Zurück zum Dashboard</a>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</body>
+</html>
